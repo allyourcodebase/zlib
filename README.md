@@ -5,20 +5,22 @@ packaged for [Zig](https://ziglang.org/).
 
 ## How to use it
 
-First, update your `build.zig.zon`:
+1. Update `build.zig.zon`:
 
 ```
-zig fetch --save https://github.com/allyourcodebase/zlib/archive/refs/tags/1.3.1.tar.gz
+zig fetch --save git+https://github.com/allyourcodebase/zlib#2.0.x
 ```
 
-Next, add this snippet to your `build.zig` script:
+2. Update `build.zig`:
 
 ```zig
-const zlib_dep = b.dependency("zlib", .{
-    .target = target,
-    .optimize = optimize,
-});
-your_compilation.linkLibrary(zlib_dep.artifact("z"));
+if (b.systemIntegrationOption("z", .{})) {
+    exe.root_module.linkSystemLibrary("z", .{});
+} else {
+    const zlib_dep = b.dependency("zlib", .{
+        .target = target,
+        .optimize = optimize,
+    });
+    your_compilation.linkLibrary(zlib_dep.artifact("z"));
+}
 ```
-
-This will provide zlib as a static library to `your_compilation`.
