@@ -3,7 +3,7 @@
 This is [zlib](https://www.zlib.net/),
 packaged for [Zig](https://ziglang.org/).
 
-## How to use it
+## Usage
 
 1. Update `build.zig.zon`:
 
@@ -21,6 +21,6 @@ if (b.systemIntegrationOption("z", .{})) {
         .target = target,
         .optimize = optimize,
     });
-    your_compilation.linkLibrary(zlib_dep.artifact("z"));
+    exe.linkLibrary(zlib_dep.artifact("z"));
 }
 ```
