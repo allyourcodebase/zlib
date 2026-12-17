@@ -1,7 +1,7 @@
 const std = @import("std");
 
 pub fn build(b: *std.Build) void {
-    const pic = b.option(bool, "pie", "Produce Position Independent Code");
+    const pic = b.option(bool, "pic", "Position Independent Code");
     const upstream = b.dependency("zlib", .{});
     const lib = b.addLibrary(.{
         .name = "z",
@@ -13,15 +13,6 @@ pub fn build(b: *std.Build) void {
             .pic = pic,
         }),
     });
-
-    const base_cflags = [_][]const u8{
-        "-DHAVE_SYS_TYPES_H",
-        "-DHAVE_STDINT_H",
-        "-DHAVE_STDDEF_H",
-        "-DZ_HAVE_UNISTD_H",
-    };
-    const cflags_with_pic = base_cflags ++ [_][]const u8{"-fPIC"};
-    const cflags = if (pic orelse false) &cflags_with_pic else &base_cflags;
 
     lib.root_module.addCSourceFiles(.{
         .root = upstream.path(""),
@@ -42,7 +33,12 @@ pub fn build(b: *std.Build) void {
             "gzread.c",
             "gzwrite.c",
         },
-        .flags = cflags,
+        .flags = &.{
+            "-DHAVE_SYS_TYPES_H",
+            "-DHAVE_STDINT_H",
+            "-DHAVE_STDDEF_H",
+            "-DZ_HAVE_UNISTD_H",
+        },
     });
     lib.installHeadersDirectory(upstream.path(""), "", .{
         .include_extensions = &.{
